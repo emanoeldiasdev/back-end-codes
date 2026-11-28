@@ -45,7 +45,7 @@ As principais tecnologias e conceitos trabalhados até o momento são:
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/emnlfrnds/back-end-codes.git
+git clone https://github.com/emanoeldiasdev/back-end-codes.git
 ```
 
 ### 2. Acesse o diretório
