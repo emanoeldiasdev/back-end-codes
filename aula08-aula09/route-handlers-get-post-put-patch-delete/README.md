@@ -94,28 +94,6 @@ npm -v
 
 ---
 
-## 🚀 Instalação
-
-Clone o repositório:
-
-```bash
-git clone <URL_DO_REPOSITORIO>
-```
-
-Entre na pasta do projeto:
-
-```bash
-cd <NOME_DO_PROJETO>
-```
-
-Instale as dependências:
-
-```bash
-npm install
-```
-
----
-
 ## ▶️ Executando a aplicação
 
 ### Desenvolvimento
