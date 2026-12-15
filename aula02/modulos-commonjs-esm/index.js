@@ -2,7 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 
 import { fileURLToPath } from 'url';
-import { formatLog } from './utils.js';
+import { contarCaracteres, formatLog } from './utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,9 +12,10 @@ async function salvarLogSystem(mensagemLog) {
         const pastaLog = path.join(__dirname, 'logs');
         const arquivoLog = path.join(pastaLog, 'system.log');
 
-        await fs.mkdir(pastaLog, { recursive: true});
+        await fs.mkdir(pastaLog, { recursive: true });
 
-        const registroLog = formatLog(mensagemLog);
+        const mensagemComContagem = contarCaracteres(mensagemLog);
+        const registroLog = formatLog(mensagemComContagem);
 
         await fs.appendFile(arquivoLog, registroLog, 'utf-8');
 
@@ -24,5 +25,5 @@ async function salvarLogSystem(mensagemLog) {
     }
 }
 
-salvarLogSystem('Inicialização do servidor concluída!\n');
-salvarLogSystem('Conexão com o bando de dados estabelecida!\n');
+await salvarLogSystem('Inicialização do servidor concluída!\n');
+await salvarLogSystem('Conexão com o bando de dados estabelecida!\n');
