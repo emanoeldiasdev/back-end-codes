@@ -1,15 +1,36 @@
-import fs from 'fs'
+import fs from 'fs';
+import path from 'path';
 import readline from 'readline';
 
-async function filtrarErros() {
+import { fileURLToPath } from 'url';
 
-    console.log('[OK] Processando com Streams...\n')
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+async function criarPasta() {
+    const pastaLog = path.join(__dirname, 'logs');
+
+    await fs.promises.mkdir(pastaLog, { recursive: true });
+    
+    return pastaLog;
+}
+
+function exibirConsumoMemoria(consumo) {
+    const memoria = process.memoryUsage();
+    const rssMB = (memoria.rss/1024/1024).toFixed(2);
+    const heapMB = (memoria.heapUsed/1024/1024).toFixed(2);
+
+    console.log(`${consumo} RSS: ${rssMB} MB | Heap Utilizado: ${heapMB} MB\n`);
+}
+
+async function filtrarErros(pastaLog) {
+    console.log('[OK] Processando com Streams...\n');
 
     exibirConsumoMemoria('[START]');
 
-    const streamLeitura = fs.createReadStream('servidor.log')
-    const streamEscrita = fs.createWriteStream('apenas_erros.log')
-    const leitorLinhaaLinha = readline.createInterface({input:streamLeitura, crlfDelay: Infinity})
+    const streamLeitura = fs.createReadStream(path.join(pastaLog, 'servidor.log'));
+    const streamEscrita = fs.createWriteStream(path.join(pastaLog, 'apenas_erros.log'));
+    const leitorLinhaaLinha = readline.createInterface({input:streamLeitura, crlfDelay: Infinity});
 
     let totalErros = 0;
 
@@ -20,19 +41,20 @@ async function filtrarErros() {
         }
     }
 
-    exibirConsumoMemoria('[END]')
-    console.log('[OK] Processamento concluído\n')
-    console.log(`[OK] Quantidade de Erros: ${totalErros}\n`)
+    streamEscrita.end();
+    exibirConsumoMemoria('[END]');
+
+    console.log('[OK] Processamento concluído\n');
+    console.log(`[OK] Quantidade de Erros: ${totalErros}\n`);
 }
 
-async function filtrarInfos() {
-
-    console.log('[OK] Processando com Streams...\n')
+async function filtrarInfos(pastaLog) {
+    console.log('[OK] Processando com Streams...\n');
     
     exibirConsumoMemoria('[START]');
 
-    const streamLeitura = fs.createReadStream('servidor.log');
-    const streamEscrita = fs.createWriteStream('apenas_infos.log');
+    const streamLeitura = fs.createReadStream(path.join(pastaLog, 'servidor.log'));
+    const streamEscrita = fs.createWriteStream(path.join(pastaLog, 'apenas_infos.log'));
     const leitorLinhaaLinha = readline.createInterface({input:streamLeitura, crlfDelay: Infinity});
 
     let totalInfos = 0;
@@ -44,18 +66,14 @@ async function filtrarInfos() {
         }
     }
 
-    exibirConsumoMemoria('[END]')
-    console.log('[OK] Processamento concluído\n')
-    console.log(`[OK] Quantidade de Infos: ${totalInfos}\n`)
+    streamEscrita.end();
+    exibirConsumoMemoria('[END]');
+
+    console.log('[OK] Processamento concluído\n');
+    console.log(`[OK] Quantidade de Infos: ${totalInfos}\n`);
 }
 
-function exibirConsumoMemoria(consumo) {
-    const memoria = process.memoryUsage();
-    const rssMB = (memoria.rss / 1024 / 1024).toFixed(2);
-    const heapMB = (memoria.heapUsed / 1024 / 1024).toFixed(2);
+const pastaLog = await criarPasta();
 
-    console.log(`${consumo} RSS: ${rssMB} MB | Heap Utilizado: ${heapMB} MB\n`);
-}
-
-filtrarErros();
-filtrarInfos();
+await filtrarErros(pastaLog);
+await filtrarInfos(pastaLog);
